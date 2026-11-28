@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PetStarWay · WASD + 방향키 통합 이동 시안</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #141932;
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      color: #f4f6ff;
+    }
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* 좌상단 HUD */
+    .hud-top-left {
+      position: fixed;
+      top: 18px;
+      left: 20px;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      pointer-events: none;
+    }
+    .brand {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.55);
+    }
+    .badge-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .pill {
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(16, 22, 46, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(8px);
+      color: #dbe4ff;
+    }
+    .pill.accent {
+      background: rgba(124, 92, 255, 0.28);
+      border-color: rgba(173, 150, 255, 0.5);
+      color: #efe9ff;
+    }
+
+    /* 우상단 테스트 패널 (한글/편지 입력 차단 검증 + 카메라 안내) */
+    .hud-top-right {
+      position: fixed;
+      top: 18px;
+      right: 20px;
+      z-index: 10;
+      width: 268px;
+      padding: 14px;
+      border-radius: 16px;
+      background: rgba(14, 19, 40, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(12px);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+    .panel-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .status-dot {
+      font-size: 11px;
+      font-weight: 600;
+      color: #7ef7b8;
+    }
+    .key-groups {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .key-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 34px);
+      grid-template-rows: repeat(2, 34px);
+      gap: 4px;
+    }
+    .key-cap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 12px;
+      font-weight: 700;
+      color: #cfd8f7;
+      transition: transform 0.08s ease, background 0.08s ease, border-color 0.08s ease, box-shadow 0.08s ease;
+    }
+    .key-cap span.sub {
+      font-size: 9px;
+      font-weight: 500;
+      color: #9ba8d6;
+      line-height: 1;
+      margin-top: 1px;
+    }
+    .key-cap.paw-key {
+      position: relative;
+      border-radius: 50%;
+      background: rgba(255, 214, 232, 0.12);
+      border: 1px solid rgba(255, 198, 224, 0.34);
+      cursor: pointer;
+    }
+    .key-cap.paw-key svg {
+      width: 22px;
+      height: 22px;
+      fill: #ffd8e8;
+      filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.35));
+      transition: fill 0.08s ease, transform 0.08s ease;
+    }
+    .key-cap.paw-key[data-code="ArrowUp"] svg { transform: rotate(0deg); }
+    .key-cap.paw-key[data-code="ArrowRight"] svg { transform: rotate(90deg); }
+    .key-cap.paw-key[data-code="ArrowDown"] svg { transform: rotate(180deg); }
+    .key-cap.paw-key[data-code="ArrowLeft"] svg { transform: rotate(-90deg); }
+
+    .key-cap.active {
+      background: linear-gradient(135deg, #8b6cff, #5cc8ff);
+      border-color: #ffffff;
+      color: #0e1328;
+      transform: translateY(1px) scale(0.95);
+      box-shadow: 0 0 14px rgba(139, 108, 255, 0.75);
+    }
+    .key-cap.paw-key.active {
+      background: linear-gradient(135deg, #ff9ec7, #ffd384);
+      border-color: #fff6fb;
+      box-shadow: 0 0 16px rgba(255, 168, 208, 0.9);
+    }
+    .key-cap.paw-key.active svg {
+      fill: #241634;
+    }
+    .key-cap.active span.sub {
+      color: #0e1328;
+    }
+    .key-empty { visibility: hidden; }
+
+    .debug-meta {
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: #b8c4ec;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    .debug-meta strong { color: #ffffff; }
+
+    .letter-test {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .letter-test label {
+      font-size: 11px;
+      color: #a9b6e0;
+    }
+    .letter-test input {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(8, 12, 28, 0.85);
+      color: #fff;
+      font-size: 12px;
+      outline: none;
+      user-select: text;
+    }
+    .letter-test input:focus {
+      border-color: #9b82ff;
+    }
+
+    /* 좌하단 강아지 발바닥 가상 조이스틱 */
+    #joystick {
+      position: fixed;
+      left: 24px;
+      bottom: 24px;
+      z-index: 10;
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      background: radial-gradient(circle at center, rgba(255, 214, 232, 0.16), rgba(20, 27, 56, 0.55));
+      border: 1.5px solid rgba(255, 206, 228, 0.42);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35), inset 0 0 18px rgba(255, 185, 220, 0.16);
+      backdrop-filter: blur(8px);
+      touch-action: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #joystick-knob {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #fff5fa, #ffd6e8);
+      border: 1.5px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 5px 16px rgba(0, 0, 0, 0.4), 0 0 12px rgba(255, 178, 214, 0.55);
+      transform: translate(0px, 0px);
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #joystick-knob svg {
+      width: 34px;
+      height: 34px;
+      fill: #5a385c;
+    }
+
+    /* 하단 중앙 안내 바 */
+    .hud-bottom-center {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      transform: translateX(-50%);
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: rgba(16, 22, 46, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(10px);
+      font-size: 12.5px;
+      color: #e6ecff;
+      white-space: nowrap;
+    }
+    .reset-btn {
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .reset-btn:hover { background: rgba(255, 255, 255, 0.22); }
+
+    @media (max-width: 640px) {
+      .hud-top-right { width: 210px; padding: 10px; }
+      .key-groups { display: none; }
+      .hud-bottom-center { font-size: 11px; padding: 8px 12px; bottom: 16px; }
+      #joystick { width: 88px; height: 88px; left: 16px; bottom: 64px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="canvas-container"></div>
+
+  <div class="hud-top-left">
+    <div class="brand">PetStarWay · 별빛 숲 이동 시안</div>
+    <div class="badge-row">
+      <span class="pill accent">WASD + 방향키 동시 지원</span>
+      <span class="pill">한글 자판(ㅈㅁㄴㅇ) 자동 인식</span>
+      <span class="pill" id="zone-label">위치: 원형 산책로</span>
+    </div>
+  </div>
+
+  <div class="hud-top-right">
+    <div class="panel-title">
+      <span>실시간 키 입력 모니터</span>
+      <span class="status-dot" id="input-source">대기 중</span>
+    </div>
+
+    <div class="key-groups">
+      <!-- WASD -->
+      <div class="key-grid" aria-label="WASD 키 상태">
+        <div class="key-empty"></div>
+        <div class="key-cap" data-code="KeyW">W<span class="sub">ㅈ</span></div>
+        <div class="key-empty"></div>
+        <div class="key-cap" data-code="KeyA">A<span class="sub">ㅁ</span></div>
+        <div class="key-cap" data-code="KeyS">S<span class="sub">ㄴ</span></div>
+        <div class="key-cap" data-code="KeyD">D<span class="sub">ㅇ</span></div>
+      </div>
+
+      <!-- 방향키 (강아지 발바닥 모양) -->
+      <div class="key-grid" aria-label="강아지 발바닥 방향키 상태">
+        <div class="key-empty"></div>
+        <div class="key-cap paw-key" data-code="ArrowUp" title="위쪽 방향키">
+          <svg viewBox="0 0 64 64" aria-hidden="true">
+            <ellipse cx="15" cy="27" rx="6.2" ry="8.5" transform="rotate(-18 15 27)" />
+            <ellipse cx="26" cy="16" rx="6.2" ry="8.8" transform="rotate(-6 26 16)" />
+            <ellipse cx="38" cy="16" rx="6.2" ry="8.8" transform="rotate(6 38 16)" />
+            <ellipse cx="49" cy="27" rx="6.2" ry="8.5" transform="rotate(18 49 27)" />
+            <path d="M32 28c-9.5 0-16.5 7.4-16.5 14.8 0 5.3 4.3 9.2 9.4 9.2 3.1 0 5.1-1.3 7.1-1.3s4 1.3 7.1 1.3c5.1 0 9.4-3.9 9.4-9.2C48.5 35.4 41.5 28 32 28z" />
+          </svg>
+        </div>
+        <div class="key-empty"></div>
+        <div class="key-cap paw-key" data-code="ArrowLeft" title="왼쪽 방향키">
+          <svg viewBox="0 0 64 64" aria-hidden="true">
+            <ellipse cx="15" cy="27" rx="6.2" ry="8.5" transform="rotate(-18 15 27)" />
+            <ellipse cx="26" cy="16" rx="6.2" ry="8.8" transform="rotate(-6 26 16)" />
+            <ellipse cx="38" cy="16" rx="6.2" ry="8.8" transform="rotate(6 38 16)" />
+            <ellipse cx="49" cy="27" rx="6.2" ry="8.5" transform="rotate(18 49 27)" />
+            <path d="M32 28c-9.5 0-16.5 7.4-16.5 14.8 0 5.3 4.3 9.2 9.4 9.2 3.1 0 5.1-1.3 7.1-1.3s4 1.3 7.1 1.3c5.1 0 9.4-3.9 9.4-9.2C48.5 35.4 41.5 28 32 28z" />
+          </svg>
+        </div>
+        <div class="key-cap paw-key" data-code="ArrowDown" title="아래쪽 방향키">
+          <svg viewBox="0 0 64 64" aria-hidden="true">
+            <ellipse cx="15" cy="27" rx="6.2" ry="8.5" transform="rotate(-18 15 27)" />
+            <ellipse cx="26" cy="16" rx="6.2" ry="8.8" transform="rotate(-6 26 16)" />
+            <ellipse cx="38" cy="16" rx="6.2" ry="8.8" transform="rotate(6 38 16)" />
+            <ellipse cx="49" cy="27" rx="6.2" ry="8.5" transform="rotate(18 49 27)" />
+            <path d="M32 28c-9.5 0-16.5 7.4-16.5 14.8 0 5.3 4.3 9.2 9.4 9.2 3.1 0 5.1-1.3 7.1-1.3s4 1.3 7.1 1.3c5.1 0 9.4-3.9 9.4-9.2C48.5 35.4 41.5 28 32 28z" />
+          </svg>
+        </div>
+        <div class="key-cap paw-key" data-code="ArrowRight" title="오른쪽 방향키">
+          <svg viewBox="0 0 64 64" aria-hidden="true">
+            <ellipse cx="15" cy="27" rx="6.2" ry="8.5" transform="rotate(-18 15 27)" />
+            <ellipse cx="26" cy="16" rx="6.2" ry="8.8" transform="rotate(-6 26 16)" />
+            <ellipse cx="38" cy="16" rx="6.2" ry="8.8" transform="rotate(6 38 16)" />
+            <ellipse cx="49" cy="27" rx="6.2" ry="8.5" transform="rotate(18 49 27)" />
+            <path d="M32 28c-9.5 0-16.5 7.4-16.5 14.8 0 5.3 4.3 9.2 9.4 9.2 3.1 0 5.1-1.3 7.1-1.3s4 1.3 7.1 1.3c5.1 0 9.4-3.9 9.4-9.2C48.5 35.4 41.5 28 32 28z" />
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="debug-meta" id="debug-meta">
+      물리 코드: <strong>-</strong> (입력값: <strong>-</strong>)<br />
+      이동 벡터: <strong>x: 0.00, y: 0.00</strong>
+    </div>
+
+    <div class="letter-test">
+      <label for="test-input">입력창 포커스 보호 테스트 (편지 작성 시 이동 차단)</label>
+      <input id="test-input" type="text" placeholder="여기에 wasd / 한글 입력해도 안 움직임" />
+    </div>
+  </div>
+
+  <div id="joystick" aria-label="강아지 발바닥 이동 조이스틱">
+    <div id="joystick-knob">
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <ellipse cx="15" cy="27" rx="6.2" ry="8.5" transform="rotate(-18 15 27)" />
+        <ellipse cx="26" cy="16" rx="6.2" ry="8.8" transform="rotate(-6 26 16)" />
+        <ellipse cx="38" cy="16" rx="6.2" ry="8.8" transform="rotate(6 38 16)" />
+        <ellipse cx="49" cy="27" rx="6.2" ry="8.5" transform="rotate(18 49 27)" />
+        <path d="M32 28c-9.5 0-16.5 7.4-16.5 14.8 0 5.3 4.3 9.2 9.4 9.2 3.1 0 5.1-1.3 7.1-1.3s4 1.3 7.1 1.3c5.1 0 9.4-3.9 9.4-9.2C48.5 35.4 41.5 28 32 28z" />
+      </svg>
+    </div>
+  </div>
+
+  <div class="hud-bottom-center">
+    <span>WASD / 방향키 이동 · 마우스 드래그 시점 회전 · 휠 줌</span>
+    <button class="reset-btn" id="reset-pos-btn" type="button">입구로 복귀</button>
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.170.0/build/three.module.js"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+
+    // Standalone 실행(file://) 및 로컬 서버 모두 동작하도록 UnifiedMoveController 내장
+    // (실제 프로젝트 이식용 분리 모듈은 같은 폴더의 inputController.js 참고)
+    class UnifiedMoveController {
+      static MOVE_CODES = new Set([
+        'KeyW', 'KeyA', 'KeyS', 'KeyD',
+        'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+      ]);
+      constructor(options = {}) {
+        this.onInputChange = options.onInputChange || null;
+        this.pressedCodes = new Set();
+        this.joystickVector = { x: 0, y: 0 };
+        this.lastRawKey = '';
+        this.lastCode = '';
+        this.isTypingBlocked = false;
+        this._handleKeyDown = this._handleKeyDown.bind(this);
+        this._handleKeyUp = this._handleKeyUp.bind(this);
+        this._handleWindowBlur = this._handleWindowBlur.bind(this);
+        this._handleVisibilityChange = this._handleVisibilityChange.bind(this);
+        window.addEventListener('keydown', this._handleKeyDown, { passive: false });
+        window.addEventListener('keyup', this._handleKeyUp);
+        window.addEventListener('blur', this._handleWindowBlur);
+        document.addEventListener('visibilitychange', this._handleVisibilityChange);
+      }
+      _isEditableTarget(t) {
+        if (!t) return false;
+        return t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || Boolean(t.isContentEditable);
+      }
+      _resolveCode(e) {
+        if (UnifiedMoveController.MOVE_CODES.has(e.code)) return e.code;
+        const map = { w:'KeyW','ㅈ':'KeyW',a:'KeyA','ㅁ':'KeyA',s:'KeyS','ㄴ':'KeyS',d:'KeyD','ㅇ':'KeyD',arrowup:'ArrowUp',arrowdown:'ArrowDown',arrowleft:'ArrowLeft',arrowright:'ArrowRight' };
+        return map[(e.key || '').toLowerCase()] || '';
+      }
+      _handleKeyDown(e) {
+        if (this._isEditableTarget(e.target)) {
+          this.isTypingBlocked = true;
+          this.pressedCodes.clear();
+          this._emitChange();
+          return;
+        }
+        this.isTypingBlocked = false;
+        const code = this._resolveCode(e);
+        if (!code) return;
+        if (code.startsWith('Arrow')) e.preventDefault();
+        this.lastRawKey = e.key;
+        this.lastCode = code;
+        this.pressedCodes.add(code);
+        this._emitChange();
+      }
+      _handleKeyUp(e) {
+        const code = this._resolveCode(e);
+        if (this.pressedCodes.delete(code)) this._emitChange();
+      }
+      _handleWindowBlur() {
+        this.pressedCodes.clear();
+        this.joystickVector = { x: 0, y: 0 };
+        this._emitChange();
+      }
+      _handleVisibilityChange() { if (document.hidden) this._handleWindowBlur(); }
+      setJoystick(x, y) {
+        this.joystickVector.x = Math.max(-1, Math.min(1, x));
+        this.joystickVector.y = Math.max(-1, Math.min(1, y));
+        this._emitChange();
+      }
+      getMoveVector() {
+        const up = this.pressedCodes.has('KeyW') || this.pressedCodes.has('ArrowUp');
+        const down = this.pressedCodes.has('KeyS') || this.pressedCodes.has('ArrowDown');
+        const left = this.pressedCodes.has('KeyA') || this.pressedCodes.has('ArrowLeft');
+        const right = this.pressedCodes.has('KeyD') || this.pressedCodes.has('ArrowRight');
+        let x = (right ? 1 : 0) - (left ? 1 : 0) + this.joystickVector.x;
+        let y = (down ? 1 : 0) - (up ? 1 : 0) + this.joystickVector.y;
+        const len = Math.hypot(x, y);
+        if (len > 1) { x /= len; y /= len; }
+        return { x, y, magnitude: Math.min(1, len) };
+      }
+      getActiveSource() {
+        const s = [];
+        if (['KeyW','KeyA','KeyS','KeyD'].some(c => this.pressedCodes.has(c))) s.push('WASD');
+        if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].some(c => this.pressedCodes.has(c))) s.push('방향키');
+        if (Math.hypot(this.joystickVector.x, this.joystickVector.y) > 0.08) s.push('조이스틱');
+        return s.length ? s.join(' + ') : '대기 중';
+      }
+      _emitChange() {
+        if (this.onInputChange) this.onInputChange({
+          pressedCodes: new Set(this.pressedCodes),
+          vector: this.getMoveVector(),
+          source: this.getActiveSource(),
+          lastRawKey: this.lastRawKey,
+          lastCode: this.lastCode,
+          isTypingBlocked: this.isTypingBlocked,
+        });
+      }
+    }
+
+    // 1. 기본 3D 씬 (별빛 숲 감성 프로토타입)
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x161d3a);
+    scene.fog = new THREE.FogExp2(0x161d3a, 0.018);
+
+    const camera = new THREE.PerspectiveCamera(52, window.innerWidth / window.innerHeight, 0.1, 200);
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    container.appendChild(renderer.domElement);
+
+    // 조명
+    scene.add(new THREE.HemisphereLight(0x9fb8ff, 0x262945, 0.95));
+    const moonLight = new THREE.DirectionalLight(0xffe6cc, 1.05);
+    moonLight.position.set(16, 26, 12);
+    moonLight.castShadow = true;
+    moonLight.shadow.mapSize.set(1024, 1024);
+    scene.add(moonLight);
+
+    const treeGlow = new THREE.PointLight(0xffb5da, 2.2, 22);
+    treeGlow.position.set(0, 3.8, 0);
+    scene.add(treeGlow);
+
+    // 바닥 + 원형 산책로
+    const ground = new THREE.Mesh(
+      new THREE.CircleGeometry(55, 64),
+      new THREE.MeshStandardMaterial({ color: 0x353c54, roughness: 0.95 })
+    );
+    ground.rotation.x = -Math.PI / 2;
+    ground.receiveShadow = true;
+    scene.add(ground);
+
+    const walkway = new THREE.Mesh(
+      new THREE.RingGeometry(10.2, 15.2, 64),
+      new THREE.MeshStandardMaterial({ color: 0x777f9e, roughness: 0.85 })
+    );
+    walkway.rotation.x = -Math.PI / 2;
+    walkway.position.y = 0.02;
+    walkway.receiveShadow = true;
+    scene.add(walkway);
+
+    // 중앙 벚꽃나무
+    const treeGroup = new THREE.Group();
+    const trunk = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.65, 1.1, 4.6, 12),
+      new THREE.MeshStandardMaterial({ color: 0x52372c, roughness: 0.9 })
+    );
+    trunk.position.y = 2.3;
+    trunk.castShadow = true;
+    treeGroup.add(trunk);
+
+    const blossomMat = new THREE.MeshStandardMaterial({
+      color: 0xf4a9d3,
+      emissive: 0x6b2852,
+      emissiveIntensity: 0.35,
+      roughness: 0.7,
+    });
+    [
+      [0, 5.4, 0, 2.9],
+      [-2.0, 4.6, 1.0, 1.9],
+      [2.1, 4.7, -0.8, 2.0],
+      [0.6, 4.9, 1.9, 1.7],
+      [-1.1, 5.0, -1.7, 1.8],
+    ].forEach(([x, y, z, r]) => {
+      const puff = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 1), blossomMat);
+      puff.position.set(x, y, z);
+      puff.castShadow = true;
+      treeGroup.add(puff);
+    });
+    scene.add(treeGroup);
+
+    // 원형 석재 추모 정원 벽 10개 + 석등 + 수국
+    const wallMat = new THREE.MeshStandardMaterial({ color: 0xdce2f2, roughness: 0.65 });
+    const wisteriaMat = new THREE.MeshStandardMaterial({ color: 0x7f6cff, emissive: 0x261a66, emissiveIntensity: 0.35 });
+    const hydrangeaMat = new THREE.MeshStandardMaterial({ color: 0x566ef2, roughness: 0.7 });
+    const lanternMat = new THREE.MeshStandardMaterial({ color: 0xffe4a3, emissive: 0xffb84d, emissiveIntensity: 1.4 });
+
+    for (let i = 0; i < 10; i++) {
+      const angle = (i / 10) * Math.PI * 2;
+      const dist = 19.5;
+      const wallGroup = new THREE.Group();
+      wallGroup.position.set(Math.sin(angle) * dist, 0, Math.cos(angle) * dist);
+      wallGroup.lookAt(0, 0, 0);
+
+      const wall = new THREE.Mesh(new THREE.BoxGeometry(6.8, 3.0, 0.7), wallMat);
+      wall.position.y = 1.5;
+      wall.castShadow = true;
+      wall.receiveShadow = true;
+      wallGroup.add(wall);
+
+      const topVine = new THREE.Mesh(new THREE.BoxGeometry(7.0, 0.4, 0.9), wisteriaMat);
+      topVine.position.y = 3.15;
+      wallGroup.add(topVine);
+
+      scene.add(wallGroup);
+
+      // 석등
+      const lDist = 15.8;
+      const lantern = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.65, 0.45), lanternMat);
+      lantern.position.set(Math.sin(angle + 0.16) * lDist, 0.55, Math.cos(angle + 0.16) * lDist);
+      scene.add(lantern);
+
+      // 수국 덤불
+      const hDist = 7.4;
+      const bush = new THREE.Mesh(new THREE.DodecahedronGeometry(0.75, 1), hydrangeaMat);
+      bush.position.set(Math.sin(angle + 0.3) * hDist, 0.55, Math.cos(angle + 0.3) * hDist);
+      scene.add(bush);
+    }
+
+    // 별빛 / 벚꽃 파티클
+    const particleCount = 260;
+    const pGeo = new THREE.BufferGeometry();
+    const pPos = new Float32Array(particleCount * 3);
+    for (let i = 0; i < particleCount; i++) {
+      pPos[i * 3] = (Math.random() - 0.5) * 46;
+      pPos[i * 3 + 1] = Math.random() * 14 + 0.6;
+      pPos[i * 3 + 2] = (Math.random() - 0.5) * 46;
+    }
+    pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+    const particles = new THREE.Points(
+      pGeo,
+      new THREE.PointsMaterial({ color: 0xffd6ec, size: 0.16, transparent: true, opacity: 0.85 })
+    );
+    scene.add(particles);
+
+    // 2. 아바타 (귀여운 3인칭 캐릭터)
+    const avatar = new THREE.Group();
+    const body = new THREE.Mesh(
+      new THREE.CapsuleGeometry(0.36, 0.52, 8, 16),
+      new THREE.MeshStandardMaterial({ color: 0x62808c, roughness: 0.65 })
+    );
+    body.position.y = 1.05;
+    body.castShadow = true;
+    avatar.add(body);
+
+    const head = new THREE.Mesh(
+      new THREE.SphereGeometry(0.42, 18, 18),
+      new THREE.MeshStandardMaterial({ color: 0xf7e1d7, roughness: 0.6 })
+    );
+    head.position.y = 1.82;
+    head.castShadow = true;
+    avatar.add(head);
+
+    const hair = new THREE.Mesh(
+      new THREE.SphereGeometry(0.435, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.58),
+      new THREE.MeshStandardMaterial({ color: 0x222229, roughness: 0.8 })
+    );
+    hair.position.y = 1.88;
+    avatar.add(hair);
+
+    const legGeo = new THREE.CapsuleGeometry(0.11, 0.35, 6, 10);
+    const legMat = new THREE.MeshStandardMaterial({ color: 0xd9e1ec });
+    const leftLeg = new THREE.Mesh(legGeo, legMat);
+    leftLeg.position.set(-0.15, 0.35, 0);
+    const rightLeg = new THREE.Mesh(legGeo, legMat);
+    rightLeg.position.set(0.15, 0.35, 0);
+    avatar.add(leftLeg, rightLeg);
+
+    avatar.position.set(0, 0, 12.8);
+    scene.add(avatar);
+
+    // 3. 카메라 오빗 제어 (마우스 드래그 + 휠 줌)
+    let camYaw = 0;
+    let camPitch = 0.36;
+    let camDistance = 7.4;
+    let isDragging = false;
+    let lastPointer = { x: 0, y: 0 };
+
+    renderer.domElement.addEventListener('pointerdown', (e) => {
+      isDragging = true;
+      lastPointer = { x: e.clientX, y: e.clientY };
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (!isDragging) return;
+      const dx = e.clientX - lastPointer.x;
+      const dy = e.clientY - lastPointer.y;
+      lastPointer = { x: e.clientX, y: e.clientY };
+      camYaw -= dx * 0.0065;
+      camPitch = Math.max(0.12, Math.min(1.05, camPitch + dy * 0.005));
+    });
+    window.addEventListener('pointerup', () => { isDragging = false; });
+    renderer.domElement.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      camDistance = Math.max(4.0, Math.min(14.5, camDistance + e.deltaY * 0.004));
+    }, { passive: false });
+
+    // 4. 통합 입력 컨트롤러 연결 (WASD + 방향키 + 한글 IME + 조이스틱)
+    const keyCapEls = document.querySelectorAll('.key-cap[data-code]');
+    const sourceEl = document.getElementById('input-source');
+    const debugEl = document.getElementById('debug-meta');
+    const zoneEl = document.getElementById('zone-label');
+
+    const controller = new UnifiedMoveController({
+      onInputChange: (state) => {
+        keyCapEls.forEach((el) => {
+          el.classList.toggle('active', state.pressedCodes.has(el.dataset.code));
+        });
+        sourceEl.textContent = state.isTypingBlocked ? '입력창 보호 중' : state.source;
+        debugEl.innerHTML =
+          `물리 코드: <strong>${state.lastCode || '-'}</strong> (입력값: <strong>${state.lastRawKey || '-'}</strong>)<br />` +
+          `이동 벡터: <strong>x: ${state.vector.x.toFixed(2)}, y: ${state.vector.y.toFixed(2)}</strong>`;
+      },
+    });
+
+    // 화면의 강아지 발바닥 방향키 / WASD 버튼을 마우스·터치로 눌러도 이동 가능하게 연결
+    keyCapEls.forEach((el) => {
+      const code = el.dataset.code;
+      const press = (e) => {
+        e.stopPropagation();
+        controller.lastCode = code;
+        controller.lastRawKey = code;
+        controller.pressedCodes.add(code);
+        controller._emitChange();
+      };
+      const release = () => {
+        if (controller.pressedCodes.delete(code)) controller._emitChange();
+      };
+      el.addEventListener('pointerdown', press);
+      el.addEventListener('pointerup', release);
+      el.addEventListener('pointerleave', release);
+      el.addEventListener('pointercancel', release);
+    });
+
+    // 좌하단 가상 조이스틱
+    const joystickEl = document.getElementById('joystick');
+    const knobEl = document.getElementById('joystick-knob');
+    let joyPointerId = null;
+    const maxRadius = 32;
+
+    const updateJoystick = (clientX, clientY) => {
+      const rect = joystickEl.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      let dx = clientX - cx;
+      let dy = clientY - cy;
+      const dist = Math.hypot(dx, dy);
+      if (dist > maxRadius) {
+        dx = (dx / dist) * maxRadius;
+        dy = (dy / dist) * maxRadius;
+      }
+      knobEl.style.transform = `translate(${dx}px, ${dy}px)`;
+      controller.setJoystick(dx / maxRadius, dy / maxRadius);
+    };
+
+    joystickEl.addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+      joyPointerId = e.pointerId;
+      joystickEl.setPointerCapture(e.pointerId);
+      updateJoystick(e.clientX, e.clientY);
+    });
+    joystickEl.addEventListener('pointermove', (e) => {
+      if (e.pointerId !== joyPointerId) return;
+      updateJoystick(e.clientX, e.clientY);
+    });
+    const endJoy = (e) => {
+      if (e.pointerId !== joyPointerId) return;
+      joyPointerId = null;
+      knobEl.style.transform = 'translate(0px, 0px)';
+      controller.setJoystick(0, 0);
+    };
+    joystickEl.addEventListener('pointerup', endJoy);
+    joystickEl.addEventListener('pointercancel', endJoy);
+
+    // 입구 복귀 버튼
+    document.getElementById('reset-pos-btn').addEventListener('click', () => {
+      avatar.position.set(0, 0, 12.8);
+      camYaw = 0;
+    });
+
+    // 5. 애니메이션 루프 (카메라 기준 이동 + 부드러운 회전 + 경계 충돌)
+    const clock = new THREE.Clock();
+    const moveSpeed = 6.2;
+    let walkPhase = 0;
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const { x, y, magnitude } = controller.getMoveVector();
+
+      if (magnitude > 0.01) {
+        // 카메라 정면(forward)과 우측(right) 벡터 기준 이동
+        const forwardX = -Math.sin(camYaw);
+        const forwardZ = -Math.cos(camYaw);
+        const rightX = Math.cos(camYaw);
+        const rightZ = -Math.sin(camYaw);
+
+        const moveX = rightX * x + forwardX * (-y);
+        const moveZ = rightZ * x + forwardZ * (-y);
+
+        avatar.position.x += moveX * moveSpeed * dt;
+        avatar.position.z += moveZ * moveSpeed * dt;
+
+        // 정원 외곽 반경 & 중앙 벚꽃나무 충돌 제한
+        const r = Math.hypot(avatar.position.x, avatar.position.z);
+        if (r > 17.5) {
+          avatar.position.x = (avatar.position.x / r) * 17.5;
+          avatar.position.z = (avatar.position.z / r) * 17.5;
+        } else if (r < 2.2) {
+          avatar.position.x = (avatar.position.x / r) * 2.2;
+          avatar.position.z = (avatar.position.z / r) * 2.2;
+        }
+
+        // 이동 방향으로 아바타 부드럽게 회전
+        const targetRot = Math.atan2(moveX, moveZ);
+        let diff = targetRot - avatar.rotation.y;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        avatar.rotation.y += diff * Math.min(1, dt * 12);
+
+        // 걷기 애니메이션
+        walkPhase += dt * 11 * magnitude;
+        leftLeg.rotation.x = Math.sin(walkPhase) * 0.55;
+        rightLeg.rotation.x = -Math.sin(walkPhase) * 0.55;
+        body.position.y = 1.05 + Math.abs(Math.sin(walkPhase)) * 0.05;
+      } else {
+        leftLeg.rotation.x *= 0.82;
+        rightLeg.rotation.x *= 0.82;
+        body.position.y = 1.05;
+      }
+
+      // 현재 위치 구역 텍스트 업데이트
+      const distFromCenter = Math.hypot(avatar.position.x, avatar.position.z);
+      zoneEl.textContent = distFromCenter < 9.5
+        ? '위치: 중앙 벚꽃나무 광장'
+        : distFromCenter < 15.5
+          ? '위치: 원형 산책로'
+          : '위치: 석재 추모 정원 앞';
+
+      // 파티클 천천히 낙하
+      const posArr = particles.geometry.attributes.position.array;
+      for (let i = 0; i < particleCount; i++) {
+        posArr[i * 3 + 1] -= dt * 0.35;
+        if (posArr[i * 3 + 1] < 0.3) posArr[i * 3 + 1] = 14;
+      }
+      particles.geometry.attributes.position.needsUpdate = true;
+
+      // 카메라 팔로우
+      const targetX = avatar.position.x;
+      const targetY = avatar.position.y + 1.6;
+      const targetZ = avatar.position.z;
+      camera.position.set(
+        targetX + Math.sin(camYaw) * Math.cos(camPitch) * camDistance,
+        targetY + Math.sin(camPitch) * camDistance,
+        targetZ + Math.cos(camYaw) * Math.cos(camPitch) * camDistance
+      );
+      camera.lookAt(targetX, targetY, targetZ);
+
+      renderer.render(scene, camera);
+    }
+
+    animate();
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  </script>
+</body>
+</html>
