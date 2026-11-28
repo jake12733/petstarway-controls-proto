@@ -58,175 +58,135 @@
       color: #efe9ff;
     }
 
-    /* 우상단 테스트 패널 (한글/편지 입력 차단 검증 + 카메라 안내) */
-    .hud-top-right {
-      position: fixed;
-      top: 18px;
-      right: 20px;
-      z-index: 10;
-      width: 268px;
-      padding: 14px;
-      border-radius: 16px;
-      background: rgba(14, 19, 40, 0.78);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      backdrop-filter: blur(12px);
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
-    }
-    .panel-title {
-      font-size: 13px;
-      font-weight: 700;
-      color: #fff;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .status-dot {
-      font-size: 11px;
-      font-weight: 600;
-      color: #7ef7b8;
-    }
-    .key-groups {
-      display: flex;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .key-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 34px);
-      grid-template-rows: repeat(2, 34px);
-      gap: 4px;
-    }
-    .key-cap {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      border-radius: 10px;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      font-size: 12px;
-      font-weight: 700;
-      color: #cfd8f7;
-      transition: transform 0.08s ease, background 0.08s ease, border-color 0.08s ease, box-shadow 0.08s ease;
-    }
-    .key-cap span.sub {
-      font-size: 9px;
-      font-weight: 500;
-      color: #9ba8d6;
-      line-height: 1;
-      margin-top: 1px;
-    }
-    .key-cap.paw-key {
-      position: relative;
-      border-radius: 50%;
-      background: rgba(255, 214, 232, 0.12);
-      border: 1px solid rgba(255, 198, 224, 0.34);
-      cursor: pointer;
-    }
-    .key-cap.paw-key svg {
-      width: 22px;
-      height: 22px;
-      fill: #ffd8e8;
-      filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.35));
-      transition: fill 0.08s ease, transform 0.08s ease;
-    }
-    .key-cap.paw-key[data-code="ArrowUp"] svg { transform: rotate(0deg); }
-    .key-cap.paw-key[data-code="ArrowRight"] svg { transform: rotate(90deg); }
-    .key-cap.paw-key[data-code="ArrowDown"] svg { transform: rotate(180deg); }
-    .key-cap.paw-key[data-code="ArrowLeft"] svg { transform: rotate(-90deg); }
-
-    .key-cap.active {
-      background: linear-gradient(135deg, #8b6cff, #5cc8ff);
-      border-color: #ffffff;
-      color: #0e1328;
-      transform: translateY(1px) scale(0.95);
-      box-shadow: 0 0 14px rgba(139, 108, 255, 0.75);
-    }
-    .key-cap.paw-key.active {
-      background: linear-gradient(135deg, #ff9ec7, #ffd384);
-      border-color: #fff6fb;
-      box-shadow: 0 0 16px rgba(255, 168, 208, 0.9);
-    }
-    .key-cap.paw-key.active svg {
-      fill: #241634;
-    }
-    .key-cap.active span.sub {
-      color: #0e1328;
-    }
-    .key-empty { visibility: hidden; }
-
-    .debug-meta {
-      font-size: 11.5px;
-      line-height: 1.5;
-      color: #b8c4ec;
-      background: rgba(255, 255, 255, 0.05);
-      border-radius: 10px;
-      padding: 8px 10px;
-    }
-    .debug-meta strong { color: #ffffff; }
-
-    .letter-test {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-    .letter-test label {
-      font-size: 11px;
-      color: #a9b6e0;
-    }
-    .letter-test input {
-      width: 100%;
-      padding: 8px 10px;
-      border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      background: rgba(8, 12, 28, 0.85);
-      color: #fff;
-      font-size: 12px;
-      outline: none;
-      user-select: text;
-    }
-    .letter-test input:focus {
-      border-color: #9b82ff;
-    }
-
-    /* 좌하단 강아지 발바닥 가상 조이스틱 */
+    /* 좌하단 귀여운 강아지 발바닥 가상 조이스틱 */
     #joystick {
       position: fixed;
-      left: 24px;
-      bottom: 24px;
+      left: 28px;
+      bottom: 26px;
       z-index: 10;
-      width: 112px;
-      height: 112px;
+      width: 126px;
+      height: 126px;
       border-radius: 50%;
-      background: radial-gradient(circle at center, rgba(255, 214, 232, 0.16), rgba(20, 27, 56, 0.55));
-      border: 1.5px solid rgba(255, 206, 228, 0.42);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35), inset 0 0 18px rgba(255, 185, 220, 0.16);
-      backdrop-filter: blur(8px);
+      background: radial-gradient(circle at 35% 30%, rgba(255, 232, 243, 0.34), rgba(140, 118, 214, 0.28) 58%, rgba(28, 34, 68, 0.62));
+      border: 2.5px solid rgba(255, 224, 239, 0.78);
+      box-shadow:
+        0 10px 28px rgba(10, 14, 34, 0.48),
+        0 0 22px rgba(255, 186, 222, 0.32),
+        inset 0 2px 12px rgba(255, 255, 255, 0.28),
+        inset 0 -6px 14px rgba(109, 80, 184, 0.25);
+      backdrop-filter: blur(10px);
       touch-action: none;
       display: flex;
       align-items: center;
       justify-content: center;
+      transition: box-shadow 0.16s ease, transform 0.16s ease;
     }
-    #joystick-knob {
-      width: 54px;
-      height: 54px;
+    #joystick.is-moving {
+      box-shadow:
+        0 10px 30px rgba(10, 14, 34, 0.52),
+        0 0 28px rgba(255, 186, 224, 0.62),
+        inset 0 2px 14px rgba(255, 255, 255, 0.36);
+    }
+    /* 안쪽 귀여운 점선 스티치 링 */
+    #joystick::before {
+      content: "";
+      position: absolute;
+      inset: 7px;
       border-radius: 50%;
-      background: linear-gradient(145deg, #fff5fa, #ffd6e8);
-      border: 1.5px solid rgba(255, 255, 255, 0.9);
-      box-shadow: 0 5px 16px rgba(0, 0, 0, 0.4), 0 0 12px rgba(255, 178, 214, 0.55);
+      border: 1.5px dashed rgba(255, 236, 246, 0.58);
+      pointer-events: none;
+    }
+    /* 바깥쪽 상단 양쪽의 말랑한 강아지 귀 장식 */
+    .joy-ear {
+      position: absolute;
+      top: -10px;
+      width: 30px;
+      height: 36px;
+      border-radius: 52% 52% 46% 46%;
+      background: linear-gradient(160deg, #ffe7f3 0%, #f5b9d6 100%);
+      border: 2px solid rgba(255, 244, 250, 0.88);
+      box-shadow: 0 4px 10px rgba(14, 18, 42, 0.35);
+      z-index: -1;
+      pointer-events: none;
+    }
+    .joy-ear::after {
+      content: "";
+      position: absolute;
+      inset: 6px 6px 8px 6px;
+      border-radius: 50%;
+      background: rgba(255, 148, 194, 0.55);
+    }
+    .joy-ear.left {
+      left: 6px;
+      transform: rotate(-32deg);
+    }
+    .joy-ear.right {
+      right: 6px;
+      transform: rotate(32deg);
+    }
+
+    /* 4방향 반짝이는 미니 방향 도트 (이동 시 발광) */
+    .joy-dir {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      color: rgba(255, 234, 245, 0.62);
+      pointer-events: none;
+      transition: color 0.12s ease, transform 0.12s ease, text-shadow 0.12s ease;
+    }
+    .joy-dir.up { top: 10px; left: 50%; transform: translateX(-50%); }
+    .joy-dir.down { bottom: 10px; left: 50%; transform: translateX(-50%); }
+    .joy-dir.left { left: 10px; top: 50%; transform: translateY(-50%); }
+    .joy-dir.right { right: 10px; top: 50%; transform: translateY(-50%); }
+    .joy-dir.lit {
+      color: #fff6b8;
+      text-shadow: 0 0 10px #ffd27d, 0 0 16px #ff9ec7;
+      transform: translateX(-50%) scale(1.35);
+    }
+    .joy-dir.left.lit,
+    .joy-dir.right.lit {
+      transform: translateY(-50%) scale(1.35);
+    }
+
+    /* 대각선 작은 별빛 장식 */
+    .joy-sparkle {
+      position: absolute;
+      font-size: 9px;
+      color: rgba(255, 242, 196, 0.72);
+      pointer-events: none;
+      text-shadow: 0 0 6px rgba(255, 224, 150, 0.8);
+    }
+    .joy-sparkle.tl { top: 22px; left: 22px; }
+    .joy-sparkle.tr { top: 22px; right: 22px; }
+    .joy-sparkle.bl { bottom: 22px; left: 22px; }
+    .joy-sparkle.br { bottom: 22px; right: 22px; }
+
+    #joystick-knob {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 28%, #ffffff, #ffe3f0 68%, #f8bdd9 100%);
+      border: 2px solid rgba(255, 255, 255, 0.95);
+      box-shadow:
+        0 6px 16px rgba(22, 16, 44, 0.42),
+        0 0 16px rgba(255, 182, 218, 0.65),
+        inset 0 -3px 6px rgba(232, 144, 186, 0.35);
       transform: translate(0px, 0px);
       pointer-events: none;
       display: flex;
       align-items: center;
       justify-content: center;
+      transition: transform 0.06s linear;
     }
     #joystick-knob svg {
       width: 34px;
       height: 34px;
-      fill: #5a385c;
+      fill: #6a3f68;
+      filter: drop-shadow(0 1px 1px rgba(255, 255, 255, 0.6));
     }
 
     /* 하단 중앙 안내 바 */
@@ -260,10 +220,11 @@
     .reset-btn:hover { background: rgba(255, 255, 255, 0.22); }
 
     @media (max-width: 640px) {
-      .hud-top-right { width: 210px; padding: 10px; }
-      .key-groups { display: none; }
       .hud-bottom-center { font-size: 11px; padding: 8px 12px; bottom: 16px; }
-      #joystick { width: 88px; height: 88px; left: 16px; bottom: 64px; }
+      #joystick { width: 102px; height: 102px; left: 18px; bottom: 68px; }
+      #joystick-knob { width: 46px; height: 46px; }
+      #joystick-knob svg { width: 28px; height: 28px; }
+      .joy-ear { width: 24px; height: 28px; top: -8px; }
     }
   </style>
 </head>
@@ -279,78 +240,20 @@
     </div>
   </div>
 
-  <div class="hud-top-right">
-    <div class="panel-title">
-      <span>실시간 키 입력 모니터</span>
-      <span class="status-dot" id="input-source">대기 중</span>
-    </div>
-
-    <div class="key-groups">
-      <!-- WASD -->
-      <div class="key-grid" aria-label="WASD 키 상태">
-        <div class="key-empty"></div>
-        <div class="key-cap" data-code="KeyW">W<span class="sub">ㅈ</span></div>
-        <div class="key-empty"></div>
-        <div class="key-cap" data-code="KeyA">A<span class="sub">ㅁ</span></div>
-        <div class="key-cap" data-code="KeyS">S<span class="sub">ㄴ</span></div>
-        <div class="key-cap" data-code="KeyD">D<span class="sub">ㅇ</span></div>
-      </div>
-
-      <!-- 방향키 (강아지 발바닥 모양) -->
-      <div class="key-grid" aria-label="강아지 발바닥 방향키 상태">
-        <div class="key-empty"></div>
-        <div class="key-cap paw-key" data-code="ArrowUp" title="위쪽 방향키">
-          <svg viewBox="0 0 64 64" aria-hidden="true">
-            <ellipse cx="15" cy="27" rx="6.2" ry="8.5" transform="rotate(-18 15 27)" />
-            <ellipse cx="26" cy="16" rx="6.2" ry="8.8" transform="rotate(-6 26 16)" />
-            <ellipse cx="38" cy="16" rx="6.2" ry="8.8" transform="rotate(6 38 16)" />
-            <ellipse cx="49" cy="27" rx="6.2" ry="8.5" transform="rotate(18 49 27)" />
-            <path d="M32 28c-9.5 0-16.5 7.4-16.5 14.8 0 5.3 4.3 9.2 9.4 9.2 3.1 0 5.1-1.3 7.1-1.3s4 1.3 7.1 1.3c5.1 0 9.4-3.9 9.4-9.2C48.5 35.4 41.5 28 32 28z" />
-          </svg>
-        </div>
-        <div class="key-empty"></div>
-        <div class="key-cap paw-key" data-code="ArrowLeft" title="왼쪽 방향키">
-          <svg viewBox="0 0 64 64" aria-hidden="true">
-            <ellipse cx="15" cy="27" rx="6.2" ry="8.5" transform="rotate(-18 15 27)" />
-            <ellipse cx="26" cy="16" rx="6.2" ry="8.8" transform="rotate(-6 26 16)" />
-            <ellipse cx="38" cy="16" rx="6.2" ry="8.8" transform="rotate(6 38 16)" />
-            <ellipse cx="49" cy="27" rx="6.2" ry="8.5" transform="rotate(18 49 27)" />
-            <path d="M32 28c-9.5 0-16.5 7.4-16.5 14.8 0 5.3 4.3 9.2 9.4 9.2 3.1 0 5.1-1.3 7.1-1.3s4 1.3 7.1 1.3c5.1 0 9.4-3.9 9.4-9.2C48.5 35.4 41.5 28 32 28z" />
-          </svg>
-        </div>
-        <div class="key-cap paw-key" data-code="ArrowDown" title="아래쪽 방향키">
-          <svg viewBox="0 0 64 64" aria-hidden="true">
-            <ellipse cx="15" cy="27" rx="6.2" ry="8.5" transform="rotate(-18 15 27)" />
-            <ellipse cx="26" cy="16" rx="6.2" ry="8.8" transform="rotate(-6 26 16)" />
-            <ellipse cx="38" cy="16" rx="6.2" ry="8.8" transform="rotate(6 38 16)" />
-            <ellipse cx="49" cy="27" rx="6.2" ry="8.5" transform="rotate(18 49 27)" />
-            <path d="M32 28c-9.5 0-16.5 7.4-16.5 14.8 0 5.3 4.3 9.2 9.4 9.2 3.1 0 5.1-1.3 7.1-1.3s4 1.3 7.1 1.3c5.1 0 9.4-3.9 9.4-9.2C48.5 35.4 41.5 28 32 28z" />
-          </svg>
-        </div>
-        <div class="key-cap paw-key" data-code="ArrowRight" title="오른쪽 방향키">
-          <svg viewBox="0 0 64 64" aria-hidden="true">
-            <ellipse cx="15" cy="27" rx="6.2" ry="8.5" transform="rotate(-18 15 27)" />
-            <ellipse cx="26" cy="16" rx="6.2" ry="8.8" transform="rotate(-6 26 16)" />
-            <ellipse cx="38" cy="16" rx="6.2" ry="8.8" transform="rotate(6 38 16)" />
-            <ellipse cx="49" cy="27" rx="6.2" ry="8.5" transform="rotate(18 49 27)" />
-            <path d="M32 28c-9.5 0-16.5 7.4-16.5 14.8 0 5.3 4.3 9.2 9.4 9.2 3.1 0 5.1-1.3 7.1-1.3s4 1.3 7.1 1.3c5.1 0 9.4-3.9 9.4-9.2C48.5 35.4 41.5 28 32 28z" />
-          </svg>
-        </div>
-      </div>
-    </div>
-
-    <div class="debug-meta" id="debug-meta">
-      물리 코드: <strong>-</strong> (입력값: <strong>-</strong>)<br />
-      이동 벡터: <strong>x: 0.00, y: 0.00</strong>
-    </div>
-
-    <div class="letter-test">
-      <label for="test-input">입력창 포커스 보호 테스트 (편지 작성 시 이동 차단)</label>
-      <input id="test-input" type="text" placeholder="여기에 wasd / 한글 입력해도 안 움직임" />
-    </div>
-  </div>
-
   <div id="joystick" aria-label="강아지 발바닥 이동 조이스틱">
+    <span class="joy-ear left" aria-hidden="true"></span>
+    <span class="joy-ear right" aria-hidden="true"></span>
+
+    <span class="joy-dir up" id="joy-dir-up" aria-hidden="true">▲</span>
+    <span class="joy-dir down" id="joy-dir-down" aria-hidden="true">▼</span>
+    <span class="joy-dir left" id="joy-dir-left" aria-hidden="true">◀</span>
+    <span class="joy-dir right" id="joy-dir-right" aria-hidden="true">▶</span>
+
+    <span class="joy-sparkle tl" aria-hidden="true">✦</span>
+    <span class="joy-sparkle tr" aria-hidden="true">✦</span>
+    <span class="joy-sparkle bl" aria-hidden="true">✦</span>
+    <span class="joy-sparkle br" aria-hidden="true">✦</span>
+
     <div id="joystick-knob">
       <svg viewBox="0 0 64 64" aria-hidden="true">
         <ellipse cx="15" cy="27" rx="6.2" ry="8.5" transform="rotate(-18 15 27)" />
@@ -660,48 +563,34 @@
       camDistance = Math.max(4.0, Math.min(14.5, camDistance + e.deltaY * 0.004));
     }, { passive: false });
 
-    // 4. 통합 입력 컨트롤러 연결 (WASD + 방향키 + 한글 IME + 조이스틱)
-    const keyCapEls = document.querySelectorAll('.key-cap[data-code]');
-    const sourceEl = document.getElementById('input-source');
-    const debugEl = document.getElementById('debug-meta');
+    // 4. 통합 입력 컨트롤러 연결 (WASD + 방향키 + 한글 IME + 귀여운 발바닥 조이스틱)
     const zoneEl = document.getElementById('zone-label');
+    const joystickEl = document.getElementById('joystick');
+    const knobEl = document.getElementById('joystick-knob');
+    const dirUpEl = document.getElementById('joy-dir-up');
+    const dirDownEl = document.getElementById('joy-dir-down');
+    const dirLeftEl = document.getElementById('joy-dir-left');
+    const dirRightEl = document.getElementById('joy-dir-right');
+    let joyPointerId = null;
+    const maxRadius = 30;
+
+    const syncJoystickVisual = (vec) => {
+      joystickEl.classList.toggle('is-moving', vec.magnitude > 0.05);
+      dirUpEl.classList.toggle('lit', vec.y < -0.2);
+      dirDownEl.classList.toggle('lit', vec.y > 0.2);
+      dirLeftEl.classList.toggle('lit', vec.x < -0.2);
+      dirRightEl.classList.toggle('lit', vec.x > 0.2);
+      // 드래그 중이 아닐 때도 WASD/방향키에 맞춰 발바닥 노브가 부드럽게 반응
+      if (joyPointerId === null) {
+        knobEl.style.transform = `translate(${vec.x * maxRadius * 0.72}px, ${vec.y * maxRadius * 0.72}px)`;
+      }
+    };
 
     const controller = new UnifiedMoveController({
       onInputChange: (state) => {
-        keyCapEls.forEach((el) => {
-          el.classList.toggle('active', state.pressedCodes.has(el.dataset.code));
-        });
-        sourceEl.textContent = state.isTypingBlocked ? '입력창 보호 중' : state.source;
-        debugEl.innerHTML =
-          `물리 코드: <strong>${state.lastCode || '-'}</strong> (입력값: <strong>${state.lastRawKey || '-'}</strong>)<br />` +
-          `이동 벡터: <strong>x: ${state.vector.x.toFixed(2)}, y: ${state.vector.y.toFixed(2)}</strong>`;
+        syncJoystickVisual(state.vector);
       },
     });
-
-    // 화면의 강아지 발바닥 방향키 / WASD 버튼을 마우스·터치로 눌러도 이동 가능하게 연결
-    keyCapEls.forEach((el) => {
-      const code = el.dataset.code;
-      const press = (e) => {
-        e.stopPropagation();
-        controller.lastCode = code;
-        controller.lastRawKey = code;
-        controller.pressedCodes.add(code);
-        controller._emitChange();
-      };
-      const release = () => {
-        if (controller.pressedCodes.delete(code)) controller._emitChange();
-      };
-      el.addEventListener('pointerdown', press);
-      el.addEventListener('pointerup', release);
-      el.addEventListener('pointerleave', release);
-      el.addEventListener('pointercancel', release);
-    });
-
-    // 좌하단 가상 조이스틱
-    const joystickEl = document.getElementById('joystick');
-    const knobEl = document.getElementById('joystick-knob');
-    let joyPointerId = null;
-    const maxRadius = 32;
 
     const updateJoystick = (clientX, clientY) => {
       const rect = joystickEl.getBoundingClientRect();
